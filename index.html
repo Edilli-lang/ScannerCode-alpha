@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Scanner Code 128 - Verifica CSV</title>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-light: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --success-bg: rgba(16, 185, 129, 0.16);
+      --warning: #f59e0b;
+      --warning-bg: rgba(245, 158, 11, 0.16);
+      --danger: #ef4444;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --border: #334155;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background-color: var(--surface);
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-counter {
+      background: var(--primary);
+      color: white;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .file-label {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button:active, .file-label:active {
+      transform: scale(0.98);
+    }
+
+    button.primary, .file-label.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #06281e;
+    }
+
+    button.danger {
+      background: transparent;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    #reader-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      min-height: 220px;
+      display: none;
+    }
+
+    #reader {
+      width: 100%;
+    }
+
+    #reader video {
+      object-fit: cover !important;
+      border-radius: 12px;
+    }
+
+    #scan-banner {
+      display: none;
+      border-radius: var(--radius);
+      padding: 18px;
+      border: 2px solid transparent;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.96); opacity: 0.6; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    #scan-banner.found {
+      display: block;
+      background: var(--success-bg);
+      border-color: var(--success);
+    }
+
+    #scan-banner.already {
+      display: block;
+      background: var(--warning-bg);
+      border-color: var(--warning);
+    }
+
+    #scan-banner.not-found {
+      display: block;
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .banner-status {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .found .banner-status { color: var(--success); }
+    .already .banner-status { color: var(--warning); }
+    .not-found .banner-status { color: var(--danger); }
+
+    .banner-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+
+    .banner-code {
+      font-family: monospace;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .banner-notes {
+      background: rgba(15, 23, 42, 0.6);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      line-height: 1.4;
+      border-left: 3px solid currentColor;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--success);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 7px;
+      font-size: 0.85rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 450px;
+      overflow-y: auto;
+    }
+
+    .item-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .item-row.checked {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .item-row.highlight {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+    }
+
+    .item-check {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--success);
+      margin-top: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .item-row.checked .item-name {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .item-code {
+      font-family: monospace;
+      font-size: 0.85rem;
+      background: var(--surface);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--text-muted);
+    }
+
+    .item-note {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .item-time {
+      font-size: 0.78rem;
+      color: var(--success);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📦 Scanner Code 128</h1>
+    <div class="badge-counter" id="header-counter">0 / 0</div>
+  </header>
+
+  <div class="container">
+
+    <div class="card">
+      <div class="card-title">
+        <span>1. Archivio CSV</span>
+        <span id="file-status" style="font-size: 0.8rem; color: var(--success);"></span>
+      </div>
+      <div class="btn-group">
+        <label for="csv-input" class="file-label primary">📂 Carica CSV</label>
+        <input type="file" id="csv-input" accept=".csv,text/csv" />
+        <button type="button" id="btn-demo">🧪 Dati di prova</button>
+        <button type="button" id="btn-export" disabled>💾 Esporta CSV</button>
+        <button type="button" id="btn-clear" class="danger" disabled>🗑️ Svuota</button>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>2. Lettore Barcode (Code 128)</span>
+      </div>
+      <div class="btn-group">
+        <button type="button" id="btn-start-cam" class="success">📷 Avvia Fotocamera</button>
+        <button type="button" id="btn-stop-cam" class="danger" style="display:none;">⏹️ Ferma</button>
+        <button type="button" id="btn-torch" style="display:none;">🔦 Torcia</button>
+      </div>
+
+      <div id="reader-wrapper" style="margin-top: 12px;">
+        <div id="reader"></div>
+      </div>
+
+      <div class="input-row">
+        <input type="text" id="manual-code" placeholder="Digita codice manualmente..." inputmode="numeric" />
+        <button type="button" id="btn-manual-check" class="primary">Verifica</button>
+      </div>
+    </div>
+
+    <div id="scan-banner">
+      <div class="banner-status" id="banner-status"></div>
+      <div class="banner-name" id="banner-name"></div>
+      <div class="banner-code" id="banner-code"></div>
+      <div class="banner-notes" id="banner-notes"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>3. Elenco Verifiche</span>
+      </div>
+
+      <input type="text" id="search-input" placeholder="🔍 Cerca per nome, codice o nota..." style="width:100%; margin-bottom:10px;" />
+
+      <div class="filter-tabs">
+        <button type="button" class="tab active" data-filter="all">Tutti (<span id="count-all">0</span>)</button>
+        <button type="button" class="tab" data-filter="pending">Da spuntare (<span id="count-pending">0</span>)</button>
+        <button type="button" class="tab" data-filter="checked">Spuntati (<span id="count-checked">0</span>)</button>
+      </div>
+
+      <div class="item-list" id="item-list">
+        <div class="empty-state">
+          Carica un file CSV con colonne:<br><strong>Barcode,NomePersona,Note</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let records = [];
+    let currentFilter = 'all';
+    let html5QrCode = null;
+    let isScanning = false;
+    let torchOn = false;
+    let lastScannedCode = null;
+    let lastScanTime = 0;
+
+    const STORAGE_KEY = 'barcode_csv_checker_v1';
+
+    const csvInput = document.getElementById('csv-input');
+    const btnDemo = document.getElementById('btn-demo');
+    const btnExport = document.getElementById('btn-export');
+    const btnClear = document.getElementById('btn-clear');
+    const btnStartCam = document.getElementById('btn-start-cam');
+    const btnStopCam = document.getElementById('btn-stop-cam');
+    const btnTorch = document.getElementById('btn-torch');
+    const readerWrapper = document.getElementById('reader-wrapper');
+    const manualCodeInput = document.getElementById('manual-code');
+    const btnManualCheck = document.getElementById('btn-manual-check');
+    const searchInput = document.getElementById('search-input');
+    const itemList = document.getElementById('item-list');
+    const scanBanner = document.getElementById('scan-banner');
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBeep(type) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'success') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(1174.66, now + 0.1);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+        if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
+      } else if (type === 'warning') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.setValueAtTime(520, now + 0.14);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.28);
+        if (navigator.vibrate) navigator.vibrate([120]);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(150, now + 0.3);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
+        osc.start(now);
+        osc.stop(now + 0.32);
+        if (navigator.vibrate) navigator.vibrate([250]);
+      }
+    }
+
+    function loadFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          records = JSON.parse(saved);
+          updateUI();
+        }
+      } catch (e) {
+        console.error('Errore lettura memoria locale', e);
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {
+        console.error('Errore salvataggio memoria locale', e);
+      }
+    }
+
+    function parseCSV(text) {
+      const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+      if (lines.length === 0) return [];
+
+      const firstLine = lines[0];
+      const separator = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+
+      const parsed = [];
+      lines.forEach((line, index) => {
+        const regex = new RegExp(`(?:^|${separator})(?:"([^"]*(?:""[^"]*)*)"|([^${separator}]*))`, 'g');
+        const cols = [];
+        let match;
+        while ((match = regex.exec(line)) !== null) {
+          if (match.index === regex.lastIndex) regex.lastIndex++;
+          let val = match[1] !== undefined ? match[1].replace(/""/g, '"') : match[2];
+          cols.push((val || '').trim());
+        }
+
+        if (cols.length >= 2) {
+          const code = cols[0];
+          const name = cols[1];
+          const note = cols.slice(2).join(' ') || '';
+
+          if (index === 0 && code.toLowerCase().includes('barcode')) {
+            return;
+          }
+
+          if (code) {
+            parsed.push({
+              id: index + '_' + code,
+              code: code,
+              name: name || 'Senza nome',
+              note: note,
+              checked: false,
+              scannedAt: null
+            });
+          }
+        }
+      });
+
+      return parsed;
+    }
+
+    csvInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const imported = parseCSV(event.target.result);
+        if (imported.length === 0) {
+          alert('Nessun dato valido trovato nel CSV. Assicurati che le colonne siano: Barcode,NomePersona,Note');
+          return;
+        }
+        records = imported;
+        saveToStorage();
+        scanBanner.style.display = 'none';
+        document.getElementById('file-status').textContent = `Caricati ${records.length} record`;
+        updateUI();
+      };
+      reader.readAsText(file, 'UTF-8');
+      csvInput.value = '';
+    });
+
+    btnDemo.addEventListener('click', () => {
+      const sampleCSV = `Barcode,NomePersona,Note
+1002003001,Marco Rossi,Consegnare al piano terra - citofono 4
+1002003002,Giulia Bianchi,Chiamare 10 minuti prima dell'arrivo
+1002003003,Luca Verdi,Pacco fragile - maneggiare con cura
+1002003004,Elena Neri,Lasciare in portineria se assente
+0045892100,Alessandro Conti,Verifica documento d'identità`;
+      records = parseCSV(sampleCSV);
+      saveToStorage();
+      scanBanner.style.display = 'none';
+      document.getElementById('file-status').textContent = 'Dati demo attivi';
+      updateUI();
+    });
+
+    btnExport.addEventListener('click', () => {
+      if (records.length === 0) return;
+      const header = 'Barcode,NomePersona,Note,Stato,OraScansione\n';
+      const rows = records.map(r => {
+        const escape = (str) => `"${String(str || '').replace(/"/g, '""')}"`;
+        return [
+          escape(r.code),
+          escape(r.name),
+          escape(r.note),
+          r.checked ? 'SPUNTATO' : 'DA VERIFICARE',
+          escape(r.scannedAt || '')
+        ].join(',');
+      }).join('\n');
+
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const nowStr = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+      a.href = url;
+      a.download = `verifica_barcode_${nowStr}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    btnClear.addEventListener('click', () => {
+      if (confirm('Vuoi cancellare tutti i dati caricati e le spunte?')) {
+        records = [];
+        localStorage.removeItem(STORAGE_KEY);
+        scanBanner.style.display = 'none';
+        document.getElementById('file-status').textContent = '';
+        updateUI();
+      }
+    });
+
+    function processBarcode(rawCode) {
+      const code = String(rawCode || '').trim();
+      if (!code) return;
+
+      const now = Date.now();
+      if (code === lastScannedCode && (now - lastScanTime) < 2000) {
+        return;
+      }
+      lastScannedCode = code;
+      lastScanTime = now;
+
+      const foundItem = records.find(r => r.code === code);
+      const bannerStatus = document.getElementById('banner-status');
+      const bannerName = document.getElementById('banner-name');
+      const bannerCode = document.getElementById('banner-code');
+      const bannerNotes = document.getElementById('banner-notes');
+
+      scanBanner.className = '';
+
+      if (foundItem) {
+        const timeStr = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        if (!foundItem.checked) {
+          foundItem.checked = true;
+          foundItem.scannedAt = timeStr;
+          saveToStorage();
+          playBeep('success');
+          scanBanner.classList.add('found');
+          bannerStatus.textContent = '✅ TROVATO E SPUNTATO';
+        } else {
+          playBeep('warning');
+          scanBanner.classList.add('already');
+          bannerStatus.textContent = `⚠️ GIÀ SPUNTATO ALLE ${foundItem.scannedAt}`;
+        }
+
+        bannerName.textContent = foundItem.name;
+        bannerCode.textContent = `Codice: ${foundItem.code}`;
+        bannerNotes.textContent = foundItem.note ? `📝 ${foundItem.note}` : 'Nessuna nota aggiuntiva.';
+        bannerNotes.style.display = 'block';
+
+        updateUI(foundItem.id);
+      } else {
+        playBeep('error');
+        scanBanner.classList.add('not-found');
+        bannerStatus.textContent = '❌ CODICE NON PRESENTE NEL CSV';
+        bannerName.textContent = 'Sconosciuto';
+        bannerCode.textContent = `Codice letto: ${code}`;
+        bannerNotes.style.display = 'none';
+      }
+    }
+
+    btnManualCheck.addEventListener('click', () => {
+      processBarcode(manualCodeInput.value);
+      manualCodeInput.value = '';
+    });
+
+    manualCodeInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        processBarcode(manualCodeInput.value);
+        manualCodeInput.value = '';
+      }
+    });
+
+    btnStartCam.addEventListener('click', async () => {
+      if (isScanning) return;
+
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      readerWrapper.style.display = 'block';
+      btnStartCam.style.display = 'none';
+      btnStopCam.style.display = 'inline-flex';
+
+      html5QrCode = new Html5Qrcode("reader", {
+        formatsToSupport: [Html5QrcodeSupportedFormats.CODE_128],
+        verbose: false
+      });
+
+      try {
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          {
+            fps: 15,
+            qrbox: { width: 280, height: 110 },
+            aspectRatio: 1.5
+          },
+          (decodedText) => {
+            processBarcode(decodedText);
+          },
+          () => {}
+        );
+
+        isScanning = true;
+
+        try {
+          const track = html5QrCode.getRunningTrackCameraCapabilities();
+          if (track && track.torchFeature && track.torchFeature().isSupported()) {
+            btnTorch.style.display = 'inline-flex';
+          }
+        } catch (_) {}
+
+      } catch (err) {
+        alert('Impossibile accedere alla fotocamera. Assicurati di aver concesso i permessi e di usare HTTPS.');
+        stopCamera();
+      }
+    });
+
+    async function stopCamera() {
+      if (html5QrCode && isScanning) {
+        try {
+          await html5QrCode.stop();
+          html5QrCode.clear();
+        } catch (e) {}
+      }
+      isScanning = false;
+      torchOn = false;
+      readerWrapper.style.display = 'none';
+      btnStartCam.style.display = 'inline-flex';
+      btnStopCam.style.display = 'none';
+      btnTorch.style.display = 'none';
+    }
+
+    btnStopCam.addEventListener('click', stopCamera);
+
+    btnTorch.addEventListener('click', async () => {
+      if (!html5QrCode || !isScanning) return;
+      try {
+        torchOn = !torchOn;
+        await html5QrCode.applyVideoConstraints({
+          advanced: [{ torch: torchOn }]
+        });
+        btnTorch.textContent = torchOn ? '🔦 Spegni Torcia' : '🔦 Torcia';
+      } catch (e) {
+        console.warn('Torcia non supportata su questo dispositivo');
+      }
+    });
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentFilter = tab.dataset.filter;
+        updateUI();
+      });
+    });
+
+    searchInput.addEventListener('input', () => updateUI());
+
+    function updateUI(highlightId = null) {
+      const total = records.length;
+      const checkedCount = records.filter(r => r.checked).length;
+      const pendingCount = total - checkedCount;
+
+      document.getElementById('header-counter').textContent = `${checkedCount} / ${total}`;
+      document.getElementById('count-all').textContent = total;
+      document.getElementById('count-pending').textContent = pendingCount;
+      document.getElementById('count-checked').textContent = checkedCount;
+
+      const pct = total > 0 ? Math.round((checkedCount / total) * 100) : 0;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+
+      btnExport.disabled = total === 0;
+      btnClear.disabled = total === 0;
+
+      if (total === 0) {
+        itemList.innerHTML = `<div class="empty-state">Carica un file CSV con colonne:<br><strong>Barcode,NomePersona,Note</strong></div>`;
+        return;
+      }
+
+      const query = searchInput.value.toLowerCase().trim();
+      const filtered = records.filter(r => {
+        if (currentFilter === 'checked' && !r.checked) return false;
+        if (currentFilter === 'pending' && r.checked) return false;
+        if (query) {
+          return r.code.toLowerCase().includes(query) ||
+                 r.name.toLowerCase().includes(query) ||
+                 r.note.toLowerCase().includes(query);
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        itemList.innerHTML = `<div class="empty-state">Nessun elemento corrisponde ai filtri attuali.</div>`;
+        return;
+      }
+
+      itemList.innerHTML = '';
+      filtered.forEach(item => {
+        const row = document.createElement('div');
+        row.className = `item-row ${item.checked ? 'checked' : ''} ${item.id === highlightId ? 'highlight' : ''}`;
+        row.id = `row-${item.id}`;
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'item-check';
+        checkbox.checked = item.checked;
+        checkbox.addEventListener('change', () => {
+          item.checked = checkbox.checked;
+          item.scannedAt = item.checked
+            ? new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            : null;
+          saveToStorage();
+          updateUI();
+        });
+
+        const info = document.createElement('div');
+        info.className = 'item-info';
+        info.innerHTML = `
+          <div class="item-header">
+            <span class="item-name">${escapeHtml(item.name)}</span>
+            <span class="item-code">${escapeHtml(item.code)}</span>
+          </div>
+          ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ''}
+          ${item.checked && item.scannedAt ? `<div class="item-time">✓ Spuntato alle ${item.scannedAt}</div>` : ''}
+        `;
+
+        row.appendChild(checkbox);
+        row.appendChild(info);
+        itemList.appendChild(row);
+      });
+
+      if (highlightId) {
+        const el = document.getElementById(`row-${highlightId}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    loadFromStorage();
+  </script>
+</body>
+</html>
