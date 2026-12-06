@@ -206,6 +206,21 @@
       border-left: 3px solid currentColor;
     }
 
+    .banner-extra-matches {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .extra-match-item {
+      background: rgba(15, 23, 42, 0.75);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      border-left: 3px solid var(--primary);
+    }
+
     .input-row {
       display: flex;
       gap: 8px;
@@ -224,6 +239,23 @@
     input[type="text"]:focus {
       outline: none;
       border-color: var(--primary);
+    }
+
+    .auto-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .auto-toggle input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
     }
 
     .progress-bar-bg {
@@ -383,9 +415,13 @@
         <span>2. Verifica Codice</span>
       </div>
       <div class="input-row">
-        <input type="text" id="manual-code" placeholder="Inserisci o incolla codice..." inputmode="numeric" />
+        <input type="text" id="manual-code" placeholder="Scansiona o digita codice..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
         <button type="button" id="btn-manual-check" class="primary">Verifica</button>
       </div>
+      <label class="auto-toggle">
+        <input type="checkbox" id="auto-submit-toggle" checked />
+        <span>Verifica automatica (per scanner nativo senza Invio)</span>
+      </label>
     </div>
 
     <div id="scan-banner">
@@ -393,6 +429,7 @@
       <div class="banner-name" id="banner-name"></div>
       <div class="banner-code" id="banner-code"></div>
       <div class="banner-notes" id="banner-notes"></div>
+      <div class="banner-extra-matches" id="banner-extra-matches"></div>
     </div>
 
     <div class="card">
@@ -422,6 +459,7 @@
     let currentFilter = 'all';
     let lastScannedCode = null;
     let lastScanTime = 0;
+    let autoSubmitTimer = null;
 
     const STORAGE_KEY = 'barcode_csv_checker_v1';
 
@@ -430,6 +468,7 @@
     const btnClear = document.getElementById('btn-clear');
     const manualCodeInput = document.getElementById('manual-code');
     const btnManualCheck = document.getElementById('btn-manual-check');
+    const autoSubmitToggle = document.getElementById('auto-submit-toggle');
     const searchInput = document.getElementById('search-input');
     const itemList = document.getElementById('item-list');
     const scanBanner = document.getElementById('scan-banner');
@@ -495,7 +534,8 @@
     }
 
     function parseCSV(text) {
-      const lines = text.split(/\r?\n/).filter(line => line.trim() !== '');
+      const cleanText = text.replace(/^\uFEFF/, '');
+      const lines = cleanText.split(/\r?\n/).filter(line => line.trim() !== '');
       if (lines.length === 0) return [];
 
       const firstLine = lines[0];
@@ -553,6 +593,7 @@
         scanBanner.style.display = 'none';
         document.getElementById('file-status').textContent = `Caricati ${records.length} record`;
         updateUI();
+        manualCodeInput.focus();
       };
       reader.readAsText(file, 'UTF-8');
       csvInput.value = '';
@@ -592,46 +633,71 @@
       }
     });
 
+    function submitCurrentInput() {
+      clearTimeout(autoSubmitTimer);
+      const val = manualCodeInput.value.trim();
+      if (!val) return;
+      manualCodeInput.value = '';
+      processBarcode(val);
+      setTimeout(() => manualCodeInput.focus(), 30);
+    }
+
     function processBarcode(rawCode) {
       const code = String(rawCode || '').trim();
       if (!code) return;
 
       const now = Date.now();
-      if (code === lastScannedCode && (now - lastScanTime) < 1200) {
+      if (code === lastScannedCode && (now - lastScanTime) < 800) {
         return;
       }
       lastScannedCode = code;
       lastScanTime = now;
 
-      const foundItem = records.find(r => r.code === code);
+      const matchingItems = records.filter(r => r.code === code);
       const bannerStatus = document.getElementById('banner-status');
       const bannerName = document.getElementById('banner-name');
       const bannerCode = document.getElementById('banner-code');
       const bannerNotes = document.getElementById('banner-notes');
+      const bannerExtra = document.getElementById('banner-extra-matches');
 
       scanBanner.className = '';
+      bannerExtra.innerHTML = '';
 
-      if (foundItem) {
+      if (matchingItems.length > 0) {
         const timeStr = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        if (!foundItem.checked) {
-          foundItem.checked = true;
-          foundItem.scannedAt = timeStr;
+        const targetItem = matchingItems.find(item => !item.checked) || matchingItems[0];
+
+        if (!targetItem.checked) {
+          targetItem.checked = true;
+          targetItem.scannedAt = timeStr;
           saveToStorage();
           playBeep('success');
           scanBanner.classList.add('found');
-          bannerStatus.textContent = '✅ TROVATO E SPUNTATO';
+          bannerStatus.textContent = matchingItems.length > 1
+            ? `✅ TROVATO E SPUNTATO (1 di ${matchingItems.length} con questo codice)`
+            : '✅ TROVATO E SPUNTATO';
         } else {
           playBeep('warning');
           scanBanner.classList.add('already');
-          bannerStatus.textContent = `⚠️ GIÀ SPUNTATO ALLE ${foundItem.scannedAt}`;
+          bannerStatus.textContent = `⚠️ GIÀ SPUNTATO ALLE ${targetItem.scannedAt}`;
         }
 
-        bannerName.textContent = foundItem.name;
-        bannerCode.textContent = `Codice: ${foundItem.code}`;
-        bannerNotes.textContent = foundItem.note ? `📝 ${foundItem.note}` : 'Nessuna nota aggiuntiva.';
+        bannerName.textContent = targetItem.name;
+        bannerCode.textContent = `Codice: ${targetItem.code}`;
+        bannerNotes.textContent = targetItem.note ? `📝 ${targetItem.note}` : 'Nessuna nota aggiuntiva.';
         bannerNotes.style.display = 'block';
 
-        updateUI(foundItem.id);
+        if (matchingItems.length > 1) {
+          matchingItems.forEach(m => {
+            if (m.id === targetItem.id) return;
+            const div = document.createElement('div');
+            div.className = 'extra-match-item';
+            div.textContent = `${m.checked ? '✓' : '•'} ${m.name}${m.note ? ' — ' + m.note : ''}`;
+            bannerExtra.appendChild(div);
+          });
+        }
+
+        updateUI(matchingItems.map(m => m.id));
       } else {
         playBeep('error');
         scanBanner.classList.add('not-found');
@@ -642,15 +708,22 @@
       }
     }
 
-    btnManualCheck.addEventListener('click', () => {
-      processBarcode(manualCodeInput.value);
-      manualCodeInput.value = '';
+    btnManualCheck.addEventListener('click', submitCurrentInput);
+
+    manualCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitCurrentInput();
+      }
     });
 
-    manualCodeInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') {
-        processBarcode(manualCodeInput.value);
-        manualCodeInput.value = '';
+    manualCodeInput.addEventListener('input', () => {
+      if (!autoSubmitToggle.checked) return;
+      clearTimeout(autoSubmitTimer);
+      if (manualCodeInput.value.trim().length > 0) {
+        autoSubmitTimer = setTimeout(() => {
+          submitCurrentInput();
+        }, 250);
       }
     });
 
@@ -665,7 +738,8 @@
 
     searchInput.addEventListener('input', () => updateUI());
 
-    function updateUI(highlightId = null) {
+    function updateUI(highlightIds = []) {
+      const idList = Array.isArray(highlightIds) ? highlightIds : (highlightIds ? [highlightIds] : []);
       const total = records.length;
       const checkedCount = records.filter(r => r.checked).length;
       const pendingCount = total - checkedCount;
@@ -705,8 +779,9 @@
 
       itemList.innerHTML = '';
       filtered.forEach(item => {
+        const isHighlighted = idList.includes(item.id);
         const row = document.createElement('div');
-        row.className = `item-row ${item.checked ? 'checked' : ''} ${item.id === highlightId ? 'highlight' : ''}`;
+        row.className = `item-row ${item.checked ? 'checked' : ''} ${isHighlighted ? 'highlight' : ''}`;
         row.id = `row-${item.id}`;
 
         const checkbox = document.createElement('input');
@@ -738,8 +813,8 @@
         itemList.appendChild(row);
       });
 
-      if (highlightId) {
-        const el = document.getElementById(`row-${highlightId}`);
+      if (idList.length > 0) {
+        const el = document.getElementById(`row-${idList[0]}`);
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
     }
@@ -751,6 +826,7 @@
     }
 
     loadFromStorage();
+    window.addEventListener('load', () => manualCodeInput.focus());
   </script>
 </body>
 </html>
