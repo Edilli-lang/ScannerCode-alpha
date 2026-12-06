@@ -140,6 +140,67 @@
       display: none;
     }
 
+    /* Finestra persistente ultimo codice sparato in lista */
+    #last-hit-box {
+      display: none;
+      border-radius: var(--radius);
+      padding: 16px;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    #last-hit-box.visible {
+      display: block;
+    }
+
+    .last-hit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .last-hit-time {
+      font-family: monospace;
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: var(--text);
+    }
+
+    .last-hit-name {
+      font-size: 1.4rem;
+      font-weight: 800;
+      line-height: 1.2;
+      padding: 6px 12px;
+      border-radius: 10px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    .last-hit-code {
+      font-family: monospace;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .last-hit-note {
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      line-height: 1.4;
+      color: #e2e8f0;
+    }
+
     #scan-banner {
       display: none;
       border-radius: var(--radius);
@@ -396,7 +457,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>1. Archivio CSV</span>
+        <span>ARCHIVIO CSV</span>
         <span id="file-status" style="font-size: 0.8rem; color: var(--success);"></span>
       </div>
       <div class="btn-group">
@@ -410,9 +471,20 @@
       </div>
     </div>
 
+    <!-- Finestra persistente ultimo codice trovato in lista -->
+    <div id="last-hit-box">
+      <div class="last-hit-header">
+        <span>ULTIMO CODICE IN LISTA</span>
+        <span class="last-hit-time" id="last-hit-time"></span>
+      </div>
+      <div class="last-hit-name" id="last-hit-name"></div>
+      <div class="last-hit-code" id="last-hit-code"></div>
+      <div class="last-hit-note" id="last-hit-note"></div>
+    </div>
+
     <div class="card">
       <div class="card-title">
-        <span>2. Verifica Codice</span>
+        <span>VERIFICA CODICE</span>
       </div>
       <div class="input-row">
         <input type="text" id="manual-code" placeholder="Scansiona o digita codice..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
@@ -434,7 +506,7 @@
 
     <div class="card">
       <div class="card-title">
-        <span>3. Elenco Verifiche</span>
+        <span>ELENCO VERIFICHE</span>
       </div>
 
       <input type="text" id="search-input" placeholder="🔍 Cerca per nome, codice o nota..." style="width:100%; margin-bottom:10px;" />
@@ -456,12 +528,34 @@
 
   <script>
     let records = [];
+    let lastMatchedItem = null;
     let currentFilter = 'all';
     let lastScannedCode = null;
     let lastScanTime = 0;
     let autoSubmitTimer = null;
 
     const STORAGE_KEY = 'barcode_csv_checker_v1';
+    const LAST_HIT_KEY = 'barcode_csv_last_hit_v1';
+
+    const NAME_PALETTE = [
+      { bg: 'rgba(59, 130, 246, 0.22)', text: '#93c5fd', border: '#3b82f6' },
+      { bg: 'rgba(16, 185, 129, 0.22)', text: '#6ee7b7', border: '#10b981' },
+      { bg: 'rgba(245, 158, 11, 0.22)', text: '#fcd34d', border: '#f59e0b' },
+      { bg: 'rgba(168, 85, 247, 0.22)', text: '#d8b4fe', border: '#a855f7' },
+      { bg: 'rgba(236, 72, 153, 0.22)', text: '#f9a8d4', border: '#ec4899' },
+      { bg: 'rgba(20, 184, 166, 0.22)', text: '#5eead4', border: '#14b8a6' },
+      { bg: 'rgba(249, 115, 22, 0.22)', text: '#fdba74', border: '#f97316' },
+      { bg: 'rgba(99, 102, 241, 0.22)', text: '#a5b4fc', border: '#6366f1' }
+    ];
+
+    function getColorForName(name) {
+      const normalized = String(name || '').trim().toLowerCase();
+      let hash = 0;
+      for (let i = 0; i < normalized.length; i++) {
+        hash = (hash * 31 + normalized.charCodeAt(i)) >>> 0;
+      }
+      return NAME_PALETTE[hash % NAME_PALETTE.length];
+    }
 
     const csvInput = document.getElementById('csv-input');
     const btnExport = document.getElementById('btn-export');
@@ -472,6 +566,7 @@
     const searchInput = document.getElementById('search-input');
     const itemList = document.getElementById('item-list');
     const scanBanner = document.getElementById('scan-banner');
+    const lastHitBox = document.getElementById('last-hit-box');
 
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     function playBeep(type) {
@@ -513,12 +608,41 @@
       }
     }
 
+    function renderLastHitBox(item) {
+      if (!item) {
+        lastHitBox.classList.remove('visible');
+        return;
+      }
+      const palette = getColorForName(item.name);
+      const nameEl = document.getElementById('last-hit-name');
+      const codeEl = document.getElementById('last-hit-code');
+      const noteEl = document.getElementById('last-hit-note');
+      const timeEl = document.getElementById('last-hit-time');
+
+      lastHitBox.style.borderColor = palette.border;
+      nameEl.textContent = item.name;
+      nameEl.style.backgroundColor = palette.bg;
+      nameEl.style.color = palette.text;
+      nameEl.style.border = `1px solid ${palette.border}`;
+
+      codeEl.textContent = `Codice: ${item.code}`;
+      noteEl.textContent = item.note ? `📝 ${item.note}` : 'Nessuna nota aggiuntiva.';
+      timeEl.textContent = item.scannedAt ? `✓ ${item.scannedAt}` : 'In lista';
+
+      lastHitBox.classList.add('visible');
+    }
+
     function loadFromStorage() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           records = JSON.parse(saved);
           updateUI();
+        }
+        const savedHit = localStorage.getItem(LAST_HIT_KEY);
+        if (savedHit) {
+          lastMatchedItem = JSON.parse(savedHit);
+          renderLastHitBox(lastMatchedItem);
         }
       } catch (e) {
         console.error('Errore lettura memoria locale', e);
@@ -531,6 +655,14 @@
       } catch (e) {
         console.error('Errore salvataggio memoria locale', e);
       }
+    }
+
+    function saveLastHit(item) {
+      lastMatchedItem = item;
+      try {
+        localStorage.setItem(LAST_HIT_KEY, JSON.stringify(item));
+      } catch (e) {}
+      renderLastHitBox(item);
     }
 
     function parseCSV(text) {
@@ -589,6 +721,9 @@
           return;
         }
         records = imported;
+        lastMatchedItem = null;
+        localStorage.removeItem(LAST_HIT_KEY);
+        renderLastHitBox(null);
         saveToStorage();
         scanBanner.style.display = 'none';
         document.getElementById('file-status').textContent = `Caricati ${records.length} record`;
@@ -626,7 +761,10 @@
     btnClear.addEventListener('click', () => {
       if (confirm('Vuoi cancellare tutti i dati caricati e le spunte?')) {
         records = [];
+        lastMatchedItem = null;
         localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(LAST_HIT_KEY);
+        renderLastHitBox(null);
         scanBanner.style.display = 'none';
         document.getElementById('file-status').textContent = '';
         updateUI();
@@ -681,6 +819,13 @@
           scanBanner.classList.add('already');
           bannerStatus.textContent = `⚠️ GIÀ SPUNTATO ALLE ${targetItem.scannedAt}`;
         }
+
+        saveLastHit({
+          code: targetItem.code,
+          name: targetItem.name,
+          note: targetItem.note,
+          scannedAt: targetItem.scannedAt || timeStr
+        });
 
         bannerName.textContent = targetItem.name;
         bannerCode.textContent = `Codice: ${targetItem.code}`;
