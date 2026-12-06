@@ -4,8 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>Scanner Code 128 - Verifica CSV</title>
-  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <title>Verifica Codici CSV</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -126,12 +125,6 @@
       color: #fff;
     }
 
-    button.success {
-      background: var(--success);
-      border-color: var(--success);
-      color: #06281e;
-    }
-
     button.danger {
       background: transparent;
       border-color: var(--danger);
@@ -145,25 +138,6 @@
 
     input[type="file"] {
       display: none;
-    }
-
-    #reader-wrapper {
-      position: relative;
-      width: 100%;
-      border-radius: 12px;
-      overflow: hidden;
-      background: #000;
-      min-height: 220px;
-      display: none;
-    }
-
-    #reader {
-      width: 100%;
-    }
-
-    #reader video {
-      object-fit: cover !important;
-      border-radius: 12px;
     }
 
     #scan-banner {
@@ -235,7 +209,6 @@
     .input-row {
       display: flex;
       gap: 8px;
-      margin-top: 10px;
     }
 
     input[type="text"] {
@@ -383,7 +356,7 @@
 <body>
 
   <header>
-    <h1>📦 Scanner Code 128</h1>
+    <h1>📋 Verifica Codici CSV</h1>
     <div class="badge-counter" id="header-counter">0 / 0</div>
   </header>
 
@@ -397,7 +370,6 @@
       <div class="btn-group">
         <label for="csv-input" class="file-label primary">📂 Carica CSV</label>
         <input type="file" id="csv-input" accept=".csv,text/csv" />
-        <button type="button" id="btn-demo">🧪 Dati di prova</button>
         <button type="button" id="btn-export" disabled>💾 Esporta CSV</button>
         <button type="button" id="btn-clear" class="danger" disabled>🗑️ Svuota</button>
       </div>
@@ -408,20 +380,10 @@
 
     <div class="card">
       <div class="card-title">
-        <span>2. Lettore Barcode (Code 128)</span>
+        <span>2. Verifica Codice</span>
       </div>
-      <div class="btn-group">
-        <button type="button" id="btn-start-cam" class="success">📷 Avvia Fotocamera</button>
-        <button type="button" id="btn-stop-cam" class="danger" style="display:none;">⏹️ Ferma</button>
-        <button type="button" id="btn-torch" style="display:none;">🔦 Torcia</button>
-      </div>
-
-      <div id="reader-wrapper" style="margin-top: 12px;">
-        <div id="reader"></div>
-      </div>
-
       <div class="input-row">
-        <input type="text" id="manual-code" placeholder="Digita codice manualmente..." inputmode="numeric" />
+        <input type="text" id="manual-code" placeholder="Inserisci o incolla codice..." inputmode="numeric" />
         <button type="button" id="btn-manual-check" class="primary">Verifica</button>
       </div>
     </div>
@@ -458,22 +420,14 @@
   <script>
     let records = [];
     let currentFilter = 'all';
-    let html5QrCode = null;
-    let isScanning = false;
-    let torchOn = false;
     let lastScannedCode = null;
     let lastScanTime = 0;
 
     const STORAGE_KEY = 'barcode_csv_checker_v1';
 
     const csvInput = document.getElementById('csv-input');
-    const btnDemo = document.getElementById('btn-demo');
     const btnExport = document.getElementById('btn-export');
     const btnClear = document.getElementById('btn-clear');
-    const btnStartCam = document.getElementById('btn-start-cam');
-    const btnStopCam = document.getElementById('btn-stop-cam');
-    const btnTorch = document.getElementById('btn-torch');
-    const readerWrapper = document.getElementById('reader-wrapper');
     const manualCodeInput = document.getElementById('manual-code');
     const btnManualCheck = document.getElementById('btn-manual-check');
     const searchInput = document.getElementById('search-input');
@@ -604,20 +558,6 @@
       csvInput.value = '';
     });
 
-    btnDemo.addEventListener('click', () => {
-      const sampleCSV = `Barcode,NomePersona,Note
-1002003001,Marco Rossi,Consegnare al piano terra - citofono 4
-1002003002,Giulia Bianchi,Chiamare 10 minuti prima dell'arrivo
-1002003003,Luca Verdi,Pacco fragile - maneggiare con cura
-1002003004,Elena Neri,Lasciare in portineria se assente
-0045892100,Alessandro Conti,Verifica documento d'identità`;
-      records = parseCSV(sampleCSV);
-      saveToStorage();
-      scanBanner.style.display = 'none';
-      document.getElementById('file-status').textContent = 'Dati demo attivi';
-      updateUI();
-    });
-
     btnExport.addEventListener('click', () => {
       if (records.length === 0) return;
       const header = 'Barcode,NomePersona,Note,Stato,OraScansione\n';
@@ -657,7 +597,7 @@
       if (!code) return;
 
       const now = Date.now();
-      if (code === lastScannedCode && (now - lastScanTime) < 2000) {
+      if (code === lastScannedCode && (now - lastScanTime) < 1200) {
         return;
       }
       lastScannedCode = code;
@@ -711,79 +651,6 @@
       if (e.key === 'Enter') {
         processBarcode(manualCodeInput.value);
         manualCodeInput.value = '';
-      }
-    });
-
-    btnStartCam.addEventListener('click', async () => {
-      if (isScanning) return;
-
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-
-      readerWrapper.style.display = 'block';
-      btnStartCam.style.display = 'none';
-      btnStopCam.style.display = 'inline-flex';
-
-      html5QrCode = new Html5Qrcode("reader", {
-        formatsToSupport: [Html5QrcodeSupportedFormats.CODE_128],
-        verbose: false
-      });
-
-      try {
-        await html5QrCode.start(
-          { facingMode: "environment" },
-          {
-            fps: 15,
-            qrbox: { width: 280, height: 110 },
-            aspectRatio: 1.5
-          },
-          (decodedText) => {
-            processBarcode(decodedText);
-          },
-          () => {}
-        );
-
-        isScanning = true;
-
-        try {
-          const track = html5QrCode.getRunningTrackCameraCapabilities();
-          if (track && track.torchFeature && track.torchFeature().isSupported()) {
-            btnTorch.style.display = 'inline-flex';
-          }
-        } catch (_) {}
-
-      } catch (err) {
-        alert('Impossibile accedere alla fotocamera. Assicurati di aver concesso i permessi e di usare HTTPS.');
-        stopCamera();
-      }
-    });
-
-    async function stopCamera() {
-      if (html5QrCode && isScanning) {
-        try {
-          await html5QrCode.stop();
-          html5QrCode.clear();
-        } catch (e) {}
-      }
-      isScanning = false;
-      torchOn = false;
-      readerWrapper.style.display = 'none';
-      btnStartCam.style.display = 'inline-flex';
-      btnStopCam.style.display = 'none';
-      btnTorch.style.display = 'none';
-    }
-
-    btnStopCam.addEventListener('click', stopCamera);
-
-    btnTorch.addEventListener('click', async () => {
-      if (!html5QrCode || !isScanning) return;
-      try {
-        torchOn = !torchOn;
-        await html5QrCode.applyVideoConstraints({
-          advanced: [{ torch: torchOn }]
-        });
-        btnTorch.textContent = torchOn ? '🔦 Spegni Torcia' : '🔦 Torcia';
-      } catch (e) {
-        console.warn('Torcia non supportata su questo dispositivo');
       }
     });
 
