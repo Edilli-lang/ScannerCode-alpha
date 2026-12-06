@@ -44,4 +44,958 @@
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
-      
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .badge-counter {
+      background: var(--primary);
+      color: white;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button, .file-label {
+      background: var(--surface-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button:active, .file-label:active {
+      transform: scale(0.98);
+    }
+
+    button.primary, .file-label.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.danger {
+      background: transparent;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    #last-hit-box {
+      display: none;
+      border-radius: var(--radius);
+      padding: 16px;
+      background: var(--surface);
+      border: 2px solid var(--primary);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    #last-hit-box.visible {
+      display: block;
+    }
+
+    .last-hit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .last-hit-time {
+      font-family: monospace;
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 999px;
+      color: var(--text);
+    }
+
+    .last-hit-name {
+      font-size: 1.4rem;
+      font-weight: 800;
+      line-height: 1.2;
+      padding: 6px 12px;
+      border-radius: 10px;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+
+    .last-hit-code {
+      font-family: monospace;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .last-hit-note {
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.98rem;
+      line-height: 1.4;
+      color: #e2e8f0;
+    }
+
+    #scan-banner {
+      display: none;
+      border-radius: var(--radius);
+      padding: 18px;
+      border: 2px solid transparent;
+      animation: popIn 0.2s ease-out;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.96); opacity: 0.6; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    #scan-banner.found {
+      display: block;
+      background: var(--success-bg);
+      border-color: var(--success);
+    }
+
+    #scan-banner.already {
+      display: block;
+      background: var(--warning-bg);
+      border-color: var(--warning);
+    }
+
+    #scan-banner.not-found {
+      display: block;
+      background: var(--danger-bg);
+      border-color: var(--danger);
+    }
+
+    .banner-status {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .found .banner-status { color: var(--success); }
+    .already .banner-status { color: var(--warning); }
+    .not-found .banner-status { color: var(--danger); }
+
+    .banner-name {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+
+    .banner-code {
+      font-family: monospace;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .banner-notes {
+      background: rgba(15, 23, 42, 0.6);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 1rem;
+      line-height: 1.4;
+      border-left: 3px solid currentColor;
+    }
+
+    .banner-extra-matches {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .extra-match-item {
+      background: rgba(15, 23, 42, 0.75);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      border-left: 3px solid var(--primary);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .auto-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .auto-toggle input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+    }
+
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--success);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .tab {
+      flex: 1;
+      padding: 7px;
+      font-size: 0.85rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .tab.active {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 450px;
+      overflow-y: auto;
+    }
+
+    .item-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .item-row.checked {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.06);
+    }
+
+    .item-row.highlight {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.4);
+    }
+
+    .item-check {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--success);
+      margin-top: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 1.02rem;
+    }
+
+    .item-row.checked .item-name {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .item-code {
+      font-family: monospace;
+      font-size: 0.85rem;
+      background: var(--surface);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--text-muted);
+    }
+
+    .item-note {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+
+    .item-time {
+      font-size: 0.78rem;
+      color: var(--success);
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>📋 Verifica Codici CSV</h1>
+    <div class="badge-counter" id="header-counter">0 / 0</div>
+  </header>
+
+  <div class="container">
+
+    <div class="card">
+      <div class="card-title">
+        <span>ARCHIVIO CSV</span>
+        <span id="file-status" style="font-size: 0.8rem; color: var(--success);"></span>
+      </div>
+      <div class="btn-group">
+        <label for="csv-input" class="file-label primary">📂 Carica CSV</label>
+        <input type="file" id="csv-input" accept=".csv,text/csv" />
+        <button type="button" id="btn-export" disabled>💾 Esporta CSV</button>
+        <button type="button" id="btn-clear" class="danger" disabled>🗑️ Svuota</button>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <div id="last-hit-box">
+      <div class="last-hit-header">
+        <span>ULTIMO CODICE IN LISTA</span>
+        <span class="last-hit-time" id="last-hit-time"></span>
+      </div>
+      <div class="last-hit-name" id="last-hit-name"></div>
+      <div class="last-hit-code" id="last-hit-code"></div>
+      <div class="last-hit-note" id="last-hit-note"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>VERIFICA CODICE</span>
+        <button type="button" id="btn-keyboard" style="padding: 4px 10px; font-size: 0.78rem;">⌨️ Tastiera</button>
+      </div>
+      <div class="input-row">
+        <input type="text" id="manual-code" inputmode="none" placeholder="Scansiona codice..." autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <button type="button" id="btn-manual-check" class="primary">Verifica</button>
+      </div>
+      <label class="auto-toggle">
+        <input type="checkbox" id="auto-submit-toggle" checked />
+        <span>Verifica automatica (per scanner nativo senza Invio)</span>
+      </label>
+    </div>
+
+    <div id="scan-banner">
+      <div class="banner-status" id="banner-status"></div>
+      <div class="banner-name" id="banner-name"></div>
+      <div class="banner-code" id="banner-code"></div>
+      <div class="banner-notes" id="banner-notes"></div>
+      <div class="banner-extra-matches" id="banner-extra-matches"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>ELENCO VERIFICHE</span>
+      </div>
+
+      <input type="text" id="search-input" placeholder="🔍 Cerca per nome, codice o nota..." style="width:100%; margin-bottom:10px;" />
+
+      <div class="filter-tabs">
+        <button type="button" class="tab active" data-filter="all">Tutti (<span id="count-all">0</span>)</button>
+        <button type="button" class="tab" data-filter="pending">Da spuntare (<span id="count-pending">0</span>)</button>
+        <button type="button" class="tab" data-filter="checked">Spuntati (<span id="count-checked">0</span>)</button>
+      </div>
+
+      <div class="item-list" id="item-list">
+        <div class="empty-state">
+          Carica un file CSV con colonne:<br><strong>Barcode,NomePersona,Note</strong>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let records = [];
+    let lastMatchedItem = null;
+    let currentFilter = 'all';
+    let lastScannedCode = null;
+    let lastScanTime = 0;
+    let autoSubmitTimer = null;
+
+    const STORAGE_KEY = 'barcode_csv_checker_v1';
+    const LAST_HIT_KEY = 'barcode_csv_last_hit_v1';
+
+    const NAME_PALETTE = [
+      { bg: 'rgba(59, 130, 246, 0.22)', text: '#93c5fd', border: '#3b82f6' },
+      { bg: 'rgba(16, 185, 129, 0.22)', text: '#6ee7b7', border: '#10b981' },
+      { bg: 'rgba(245, 158, 11, 0.22)', text: '#fcd34d', border: '#f59e0b' },
+      { bg: 'rgba(168, 85, 247, 0.22)', text: '#d8b4fe', border: '#a855f7' },
+      { bg: 'rgba(236, 72, 153, 0.22)', text: '#f9a8d4', border: '#ec4899' },
+      { bg: 'rgba(20, 184, 166, 0.22)', text: '#5eead4', border: '#14b8a6' },
+      { bg: 'rgba(249, 115, 22, 0.22)', text: '#fdba74', border: '#f97316' },
+      { bg: 'rgba(99, 102, 241, 0.22)', text: '#a5b4fc', border: '#6366f1' }
+    ];
+
+    function getColorForName(name) {
+      const normalized = String(name || '').trim().toLowerCase();
+      let hash = 0;
+      for (let i = 0; i < normalized.length; i++) {
+        hash = (hash * 31 + normalized.charCodeAt(i)) >>> 0;
+      }
+      return NAME_PALETTE[hash % NAME_PALETTE.length];
+    }
+
+    const csvInput = document.getElementById('csv-input');
+    const btnExport = document.getElementById('btn-export');
+    const btnClear = document.getElementById('btn-clear');
+    const manualCodeInput = document.getElementById('manual-code');
+    const btnManualCheck = document.getElementById('btn-manual-check');
+    const btnKeyboard = document.getElementById('btn-keyboard');
+    const autoSubmitToggle = document.getElementById('auto-submit-toggle');
+    const searchInput = document.getElementById('search-input');
+    const itemList = document.getElementById('item-list');
+    const scanBanner = document.getElementById('scan-banner');
+    const lastHitBox = document.getElementById('last-hit-box');
+
+    function focusScannerInput(allowKeyboard = false) {
+      manualCodeInput.setAttribute('inputmode', allowKeyboard ? 'text' : 'none');
+      try {
+        manualCodeInput.focus({ preventScroll: true });
+      } catch (e) {
+        manualCodeInput.focus();
+      }
+    }
+
+    btnKeyboard.addEventListener('click', () => {
+      const isNone = manualCodeInput.getAttribute('inputmode') === 'none';
+      if (isNone) {
+        focusScannerInput(true);
+        btnKeyboard.textContent = '⌨️ Nascondi tastiera';
+      } else {
+        manualCodeInput.blur();
+        focusScannerInput(false);
+        btnKeyboard.textContent = '⌨️ Tastiera';
+      }
+    });
+
+    manualCodeInput.addEventListener('blur', () => {
+      manualCodeInput.setAttribute('inputmode', 'none');
+      btnKeyboard.textContent = '⌨️ Tastiera';
+    });
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBeep(type) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const now = audioCtx.currentTime;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      if (type === 'success') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.setValueAtTime(1174.66, now + 0.1);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+        if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
+      } else if (type === 'warning') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.setValueAtTime(520, now + 0.14);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.28);
+        if (navigator.vibrate) navigator.vibrate([120]);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.linearRampToValueAtTime(150, now + 0.3);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
+        osc.start(now);
+        osc.stop(now + 0.32);
+        if (navigator.vibrate) navigator.vibrate([250]);
+      }
+    }
+
+    function renderLastHitBox(item) {
+      if (!item) {
+        lastHitBox.classList.remove('visible');
+        return;
+      }
+      const palette = getColorForName(item.name);
+      const nameEl = document.getElementById('last-hit-name');
+      const codeEl = document.getElementById('last-hit-code');
+      const noteEl = document.getElementById('last-hit-note');
+      const timeEl = document.getElementById('last-hit-time');
+
+      lastHitBox.style.borderColor = palette.border;
+      nameEl.textContent = item.name;
+      nameEl.style.backgroundColor = palette.bg;
+      nameEl.style.color = palette.text;
+      nameEl.style.border = `1px solid ${palette.border}`;
+
+      codeEl.textContent = `Codice: ${item.code}`;
+      noteEl.textContent = item.note ? `📝 ${item.note}` : 'Nessuna nota aggiuntiva.';
+      timeEl.textContent = item.scannedAt ? `✓ ${item.scannedAt}` : 'In lista';
+
+      lastHitBox.classList.add('visible');
+    }
+
+    function loadFromStorage() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          records = JSON.parse(saved);
+          updateUI();
+        }
+        const savedHit = localStorage.getItem(LAST_HIT_KEY);
+        if (savedHit) {
+          lastMatchedItem = JSON.parse(savedHit);
+          renderLastHitBox(lastMatchedItem);
+        }
+      } catch (e) {
+        console.error('Errore lettura memoria locale', e);
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {
+        console.error('Errore salvataggio memoria locale', e);
+      }
+    }
+
+    function saveLastHit(item) {
+      lastMatchedItem = item;
+      try {
+        localStorage.setItem(LAST_HIT_KEY, JSON.stringify(item));
+      } catch (e) {}
+      renderLastHitBox(item);
+    }
+
+    function parseCSV(text) {
+      const cleanText = text.replace(/^\uFEFF/, '');
+      const lines = cleanText.split(/\r?\n/).filter(line => line.trim() !== '');
+      if (lines.length === 0) return [];
+
+      const firstLine = lines[0];
+      const separator = (firstLine.split(';').length > firstLine.split(',').length) ? ';' : ',';
+
+      const parsed = [];
+      lines.forEach((line, index) => {
+        const regex = new RegExp(`(?:^|${separator})(?:"([^"]*(?:""[^"]*)*)"|([^${separator}]*))`, 'g');
+        const cols = [];
+        let match;
+        while ((match = regex.exec(line)) !== null) {
+          if (match.index === regex.lastIndex) regex.lastIndex++;
+          let val = match[1] !== undefined ? match[1].replace(/""/g, '"') : match[2];
+          cols.push((val || '').trim());
+        }
+
+        if (cols.length >= 2) {
+          const code = cols[0];
+          const name = cols[1];
+          const note = cols.slice(2).join(' ') || '';
+
+          if (index === 0 && code.toLowerCase().includes('barcode')) {
+            return;
+          }
+
+          if (code) {
+            parsed.push({
+              id: index + '_' + code,
+              code: code,
+              name: name || 'Senza nome',
+              note: note,
+              checked: false,
+              scannedAt: null
+            });
+          }
+        }
+      });
+
+      return parsed;
+    }
+
+    csvInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const imported = parseCSV(event.target.result);
+        if (imported.length === 0) {
+          alert('Nessun dato valido trovato nel CSV. Assicurati che le colonne siano: Barcode,NomePersona,Note');
+          return;
+        }
+        records = imported;
+        lastMatchedItem = null;
+        localStorage.removeItem(LAST_HIT_KEY);
+        renderLastHitBox(null);
+        saveToStorage();
+        scanBanner.style.display = 'none';
+        document.getElementById('file-status').textContent = `Caricati ${records.length} record`;
+        updateUI();
+        focusScannerInput(false);
+      };
+      reader.readAsText(file, 'UTF-8');
+      csvInput.value = '';
+    });
+
+    btnExport.addEventListener('click', () => {
+      if (records.length === 0) return;
+      const header = 'Barcode,NomePersona,Note,Stato,OraScansione\n';
+      const rows = records.map(r => {
+        const escape = (str) => `"${String(str || '').replace(/"/g, '""')}"`;
+        return [
+          escape(r.code),
+          escape(r.name),
+          escape(r.note),
+          r.checked ? 'SPUNTATO' : 'DA VERIFICARE',
+          escape(r.scannedAt || '')
+        ].join(',');
+      }).join('\n');
+
+      const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const nowStr = new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-');
+      a.href = url;
+      a.download = `verifica_barcode_${nowStr}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    btnClear.addEventListener('click', () => {
+      if (confirm('Vuoi cancellare tutti i dati caricati e le spunte?')) {
+        records = [];
+        lastMatchedItem = null;
+        localStorage.removeItem(STORAGE_KEY);
+        localStorage.removeItem(LAST_HIT_KEY);
+        renderLastHitBox(null);
+        scanBanner.style.display = 'none';
+        document.getElementById('file-status').textContent = '';
+        updateUI();
+      }
+    });
+
+    function submitCurrentInput() {
+      clearTimeout(autoSubmitTimer);
+      const val = manualCodeInput.value.trim();
+      if (!val) return;
+      manualCodeInput.value = '';
+      processBarcode(val);
+      setTimeout(() => focusScannerInput(false), 30);
+    }
+
+    function processBarcode(rawCode) {
+      const code = String(rawCode || '').trim();
+      if (!code) return;
+
+      const now = Date.now();
+      if (code === lastScannedCode && (now - lastScanTime) < 800) {
+        return;
+      }
+      lastScannedCode = code;
+      lastScanTime = now;
+
+      const matchingItems = records.filter(r => r.code === code);
+      const bannerStatus = document.getElementById('banner-status');
+      const bannerName = document.getElementById('banner-name');
+      const bannerCode = document.getElementById('banner-code');
+      const bannerNotes = document.getElementById('banner-notes');
+      const bannerExtra = document.getElementById('banner-extra-matches');
+
+      scanBanner.className = '';
+      bannerExtra.innerHTML = '';
+
+      if (matchingItems.length > 0) {
+        const timeStr = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const targetItem = matchingItems.find(item => !item.checked) || matchingItems[0];
+
+        if (!targetItem.checked) {
+          targetItem.checked = true;
+          targetItem.scannedAt = timeStr;
+          saveToStorage();
+          playBeep('success');
+          scanBanner.classList.add('found');
+          bannerStatus.textContent = matchingItems.length > 1
+            ? `✅ TROVATO E SPUNTATO (1 di ${matchingItems.length} con questo codice)`
+            : '✅ TROVATO E SPUNTATO';
+        } else {
+          playBeep('warning');
+          scanBanner.classList.add('already');
+          bannerStatus.textContent = `⚠️ GIÀ SPUNTATO ALLE ${targetItem.scannedAt}`;
+        }
+
+        saveLastHit({
+          code: targetItem.code,
+          name: targetItem.name,
+          note: targetItem.note,
+          scannedAt: targetItem.scannedAt || timeStr
+        });
+
+        bannerName.textContent = targetItem.name;
+        bannerCode.textContent = `Codice: ${targetItem.code}`;
+        bannerNotes.textContent = targetItem.note ? `📝 ${targetItem.note}` : 'Nessuna nota aggiuntiva.';
+        bannerNotes.style.display = 'block';
+
+        if (matchingItems.length > 1) {
+          matchingItems.forEach(m => {
+            if (m.id === targetItem.id) return;
+            const div = document.createElement('div');
+            div.className = 'extra-match-item';
+            div.textContent = `${m.checked ? '✓' : '•'} ${m.name}${m.note ? ' — ' + m.note : ''}`;
+            bannerExtra.appendChild(div);
+          });
+        }
+
+        updateUI(matchingItems.map(m => m.id));
+      } else {
+        playBeep('error');
+        scanBanner.classList.add('not-found');
+        bannerStatus.textContent = '❌ CODICE NON PRESENTE NEL CSV';
+        bannerName.textContent = 'Sconosciuto';
+        bannerCode.textContent = `Codice letto: ${code}`;
+        bannerNotes.style.display = 'none';
+      }
+    }
+
+    btnManualCheck.addEventListener('click', submitCurrentInput);
+
+    manualCodeInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitCurrentInput();
+      }
+    });
+
+    manualCodeInput.addEventListener('input', () => {
+      if (!autoSubmitToggle.checked) return;
+      clearTimeout(autoSubmitTimer);
+      if (manualCodeInput.value.trim().length > 0) {
+        autoSubmitTimer = setTimeout(() => {
+          submitCurrentInput();
+        }, 250);
+      }
+    });
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        currentFilter = tab.dataset.filter;
+        updateUI();
+      });
+    });
+
+    searchInput.addEventListener('input', () => updateUI());
+
+    function updateUI(highlightIds = []) {
+      const idList = Array.isArray(highlightIds) ? highlightIds : (highlightIds ? [highlightIds] : []);
+      const total = records.length;
+      const checkedCount = records.filter(r => r.checked).length;
+      const pendingCount = total - checkedCount;
+
+      document.getElementById('header-counter').textContent = `${checkedCount} / ${total}`;
+      document.getElementById('count-all').textContent = total;
+      document.getElementById('count-pending').textContent = pendingCount;
+      document.getElementById('count-checked').textContent = checkedCount;
+
+      const pct = total > 0 ? Math.round((checkedCount / total) * 100) : 0;
+      document.getElementById('progress-fill').style.width = `${pct}%`;
+
+      btnExport.disabled = total === 0;
+      btnClear.disabled = total === 0;
+
+      if (total === 0) {
+        itemList.innerHTML = `<div class="empty-state">Carica un file CSV con colonne:<br><strong>Barcode,NomePersona,Note</strong></div>`;
+        return;
+      }
+
+      const query = searchInput.value.toLowerCase().trim();
+      const filtered = records.filter(r => {
+        if (currentFilter === 'checked' && !r.checked) return false;
+        if (currentFilter === 'pending' && r.checked) return false;
+        if (query) {
+          return r.code.toLowerCase().includes(query) ||
+                 r.name.toLowerCase().includes(query) ||
+                 r.note.toLowerCase().includes(query);
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        itemList.innerHTML = `<div class="empty-state">Nessun elemento corrisponde ai filtri attuali.</div>`;
+        return;
+      }
+
+      const prevScrollTop = itemList.scrollTop;
+      itemList.innerHTML = '';
+      filtered.forEach(item => {
+        const isHighlighted = idList.includes(item.id);
+        const row = document.createElement('div');
+        row.className = `item-row ${item.checked ? 'checked' : ''} ${isHighlighted ? 'highlight' : ''}`;
+        row.id = `row-${item.id}`;
+
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'item-check';
+        checkbox.checked = item.checked;
+        checkbox.addEventListener('change', () => {
+          item.checked = checkbox.checked;
+          item.scannedAt = item.checked
+            ? new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+            : null;
+          saveToStorage();
+          updateUI();
+        });
+
+        const info = document.createElement('div');
+        info.className = 'item-info';
+        info.innerHTML = `
+          <div class="item-header">
+            <span class="item-name">${escapeHtml(item.name)}</span>
+            <span class="item-code">${escapeHtml(item.code)}</span>
+          </div>
+          ${item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : ''}
+          ${item.checked && item.scannedAt ? `<div class="item-time">✓ Spuntato alle ${item.scannedAt}</div>` : ''}
+        `;
+
+        row.appendChild(checkbox);
+        row.appendChild(info);
+        itemList.appendChild(row);
+      });
+
+      itemList.scrollTop = prevScrollTop;
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    loadFromStorage();
+    window.addEventListener('load', () => focusScannerInput(false));
+  </script>
+</body>
+</html>
